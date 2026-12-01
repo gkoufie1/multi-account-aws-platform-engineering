@@ -13,31 +13,6 @@ variable "environment" {
   default = "dev"
 }
 
-variable "enable_account_creation" {
-  type    = bool
-  default = false
-}
-
-variable "security_account_email" {
-  type    = string
-  default = "security-account@example.com"
-}
-
-variable "shared_services_account_email" {
-  type    = string
-  default = "shared-services-account@example.com"
-}
-
-variable "dev_account_email" {
-  type    = string
-  default = "dev-account@example.com"
-}
-
-variable "prod_account_email" {
-  type    = string
-  default = "prod-account@example.com"
-}
-
 variable "monthly_budget_limit" {
   type    = string
   default = "25"
@@ -75,4 +50,14 @@ variable "enable_securityhub_default_standards" {
   description = "Turn on Security Hub's default standards. Adds AWS Config rule evaluation charges."
   type        = bool
   default     = false
+}
+
+variable "member_accounts" {
+  description = "Member accounts to create. Set in terraform.tfvars (git-ignored) so email addresses stay out of Git."
+  type = map(object({
+    name  = string
+    email = string
+    ou    = string
+  }))
+  default = {}
 }

@@ -1,12 +1,8 @@
 module "organization" {
   source = "../../modules/organization"
 
-  project_name                  = var.project_name
-  enable_account_creation       = var.enable_account_creation
-  security_account_email        = var.security_account_email
-  shared_services_account_email = var.shared_services_account_email
-  dev_account_email             = var.dev_account_email
-  prod_account_email            = var.prod_account_email
+  project_name    = var.project_name
+  member_accounts = var.member_accounts
 }
 
 module "logging" {

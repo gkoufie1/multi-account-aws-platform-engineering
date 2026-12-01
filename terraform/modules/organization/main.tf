@@ -20,30 +20,30 @@ resource "aws_organizations_organizational_unit" "sandbox" {
   parent_id = data.aws_organizations_organization.current.roots[0].id
 }
 
-resource "aws_organizations_account" "security" {
-  count     = var.enable_account_creation ? 1 : 0
-  name      = "Security-Account"
-  email     = var.security_account_email
-  parent_id = aws_organizations_organizational_unit.security.id
+locals {
+  ou_ids = {
+    security        = aws_organizations_organizational_unit.security.id
+    shared_services = aws_organizations_organizational_unit.shared_services.id
+    workloads       = aws_organizations_organizational_unit.workloads.id
+    sandbox         = aws_organizations_organizational_unit.sandbox.id
+  }
 }
 
-resource "aws_organizations_account" "shared_services" {
-  count     = var.enable_account_creation ? 1 : 0
-  name      = "Shared-Services-Account"
-  email     = var.shared_services_account_email
-  parent_id = aws_organizations_organizational_unit.shared_services.id
-}
+# Member accounts. Only the accounts listed in var.member_accounts are created.
+# On destroy the account is CLOSED (close_on_deletion), which starts AWS's 90-day
+# closure period. While closed accounts are still in that period the organization
+# itself cannot be deleted.
+resource "aws_organizations_account" "member" {
+  for_each = var.member_accounts
 
-resource "aws_organizations_account" "dev" {
-  count     = var.enable_account_creation ? 1 : 0
-  name      = "Development-Account"
-  email     = var.dev_account_email
-  parent_id = aws_organizations_organizational_unit.workloads.id
-}
+  name              = each.value.name
+  email             = each.value.email
+  parent_id         = local.ou_ids[each.value.ou]
+  role_name         = "OrganizationAccountAccessRole"
+  close_on_deletion = true
 
-resource "aws_organizations_account" "prod" {
-  count     = var.enable_account_creation ? 1 : 0
-  name      = "Production-Account"
-  email     = var.prod_account_email
-  parent_id = aws_organizations_organizational_unit.workloads.id
+  lifecycle {
+    # role_name is only used at creation and is not returned by the API.
+    ignore_changes = [role_name]
+  }
 }

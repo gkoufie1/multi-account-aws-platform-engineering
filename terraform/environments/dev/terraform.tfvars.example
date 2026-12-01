@@ -1,3 +1,10 @@
 # Copy to terraform.tfvars and fill in.
 allowed_account_ids = ["123456789012"]
 # aws_profile       = "platform-lab"
+
+# Member accounts to create. Each needs a unique email (plus-aliases work).
+# Closing an account later takes 90 days, so create only what you need.
+# member_accounts = {
+#   security = { name = "Security", email = "you+security@example.com", ou = "security" }
+#   sandbox  = { name = "Sandbox",  email = "you+sandbox@example.com",  ou = "sandbox" }
+# }
